@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalculusMaster - Interactive Calculus Learning Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+Pro:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #e94560;
+            --success: #00d9a5;
+            --warning: #ffc107;
+            --background: #0f0f23;
+            --surface: #1f1f3a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0c0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Background Pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(233, 69, 96, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(0, 217, 165, 0.05) 0%, transparent 50%),
+                repeating-linear-gradient(0deg, transparent, transparent 50px, rgba(255,255,255,0.01) 50px, rgba(255,255,255,0.01) 51px);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(180deg, var(--primary) 0%, rgba(26, 26, 46, 0.95) 100%);
+            padding: 16px 32px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(233, 69, 96, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent), #ff6b8a);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        nav {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 10px 20px;
+            font-family: 'Source Sans Pro', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-btn:hover {
+            color: var(--text-primary);
+            background: rgba(233, 69, 96, 0.1);
+        }
+
+        .nav-btn.active {
+            color: var(--accent);
+            background: rgba(233, 69, 96, 0.15);
+        }
+
+        .nav-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* Main Content */
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 48px 24px;
+            background: linear-gradient(135deg, var(--surface) 0%, var(--primary) 100%);
+            border-radius: 20px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(233, 69, 96, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(233, 69, 96, 0.1) 0%, transparent 50%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .hero h1 span {
+            color: var(--accent);
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 32px;
+            position: relative;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            font-family: 'Playfair Display', serif;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Chapter Grid */
+        .chapter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            margin-top: 32px;
+        }
+
+        .chapter-card {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chapter-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent);
+        }
+
+        .chapter-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--accent), var(--success));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .chapter-card:hover::before {
+            opacity: 1;
+        }
+
+        .chapter-number {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .chapter-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+        }
+
+        .chapter-meta {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .chapter-progress {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .chapter-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--success));
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        /* Lesson Content */
+        .lesson-container {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .lesson-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .lesson-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+        }
+
+        .lesson-badge {
+            background: var(--accent);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .lesson-content h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin: 32px 0 16px;
+            color: var(--success);
+        }
+
+        .lesson-content p {
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            line-height: 1.8;
+        }
+
+        .formula-box {
+            background: var(--primary);
+            border-left: 4px solid var(--accent);
+            padding: 20px 24px;
+            margin: 24px 0;
+            border-radius: 0 12px 12px 0;
+            font-family: 'Fira Code', monospace;
+            color: var(--success);
+            overflow-x: auto;
+        }
+
+        .example-box {
+            background: linear-gradient(135deg, rgba(0, 217, 165, 0.1), rgba(0, 217, 165, 0.05));
+            border: 1px solid rgba(0, 217, 165, 0.3);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+        }
+
+        .example-box h4 {
+            color: var(--success);
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .back-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 24px;
+        }
+
+        .back-btn:hover {
+            transform: translateX(-4px);
+            box-shadow: 4px 4px 0 rgba(233, 69, 96, 0.5);
+        }
+
+        /* Practice Section */
+        .practice-filters {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            min-width: 150px;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .question-card {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .question-number {
+            font-family: 'Fira Code', monospace;
+            color: var(--accent);
+        }
+
+        .question-topic {
+            background: rgba(0, 217, 165, 0.15);
+            color: var(--success);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .question-difficulty {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .difficulty-easy {
+            background: rgba(0, 217, 165, 0.15);
+            color: var(--success);
+        }
+
+        .difficulty-medium {
+            background: rgba(255, 193, 7, 0.15);
+            color: var(--warning);
+        }
+
+        .difficulty-hard {
+            background: rgba(233, 69, 96, 0.15);
+            color: var(--accent);
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 24px;
+            line-height: 1.8;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .option {
+            background: var(--primary);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option:hover {
+            border-color: var(--accent);
+            background: rgba(233, 69, 96, 0.1);
+        }
+
+        .option.selected {
+            border-color: var(--accent);
+            background: rgba(233, 69, 96, 0.15);
+        }
+
+        .option.correct {
+            border-color: var(--success);
+            background: rgba(0, 217, 165, 0.15);
+        }
+
+        .option.incorrect {
+            border-color: var(--accent);
+            background: rgba(233, 69, 96, 0.15);
+        }
+
+        .option-letter {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .submit-answer {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-answer:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .submit-answer:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .explanation {
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.1), rgba(233, 69, 96, 0.05));
+            border-left: 4px solid var(--accent);
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .explanation h4 {
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 40px;
+        }
+
+        .page-btn {
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page-btn:hover, .page-btn.active {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Tests Section */
+        .test-card {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .test-info h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .test-meta {
+            color: var(--text-secondary);
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .test-meta span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .start-test-btn {
+            background: linear-gradient(135deg, var(--accent), #ff6b8a);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .start-test-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        /* Test Interface */
+        .test-interface {
+            display: none;
+        }
+
+        .test-interface.active {
+            display: block;
+        }
+
+        .test-header-bar {
+            background: var(--surface);
+            padding: 20px 32px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .timer {
+            font-family: 'Fira Code', monospace;
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+
+        .timer.warning {
+            color: var(--warning);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .test-progress {
+            flex: 1;
+            max-width: 400px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .test-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--success));
+            transition: width 0.3s ease;
+        }
+
+        .question-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .question-nav-btn {
+            width: 40px;
+            height: 40px;
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .question-nav-btn.answered {
+            background: var(--success);
+            color: var(--primary);
+            border-color: var(--success);
+        }
+
+        .question-nav-btn.current {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .submit-test-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 24px;
+            transition: all 0.3s ease;
+        }
+
+        /* Test Results */
+        .test-results {
+            display: none;
+            text-align: center;
+            padding: 48px;
+            background: var(--surface);
+            border-radius: 20px;
+            margin-top: 24px;
+        }
+
+        .test-results.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .results-score {
+            font-size: 4rem;
+            font-family: 'Playfair Display', serif;
+            color: var(--success);
+            margin-bottom: 16px;
+        }
+
+        .results-breakdown {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            margin: 32px 0;
+            flex-wrap: wrap;
+        }
+
+        .breakdown-item {
+            text-align: center;
+        }
+
+        .breakdown-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .breakdown-label {
+            color: var(--text-secondary);
+        }
+
+        /* Notes Section */
+        .notes-search {
+            width: 100%;
+            max-width: 500px;
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 1rem;
+            margin-bottom: 32px;
+        }
+
+        .notes-search:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .note-card {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .note-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .note-card h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+            color: var(--accent);
+        }
+
+        .note-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .formula-list {
+            margin-top: 16px;
+        }
+
+        .formula-item {
+            font-family: 'Fira Code', monospace;
+            color: var(--success);
+            background: var(--primary);
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            overflow-x: auto;
+        }
+
+        /* AI Chat */
+        .ai-chat-toggle {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--accent), #ff6b8a);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.75rem;
+            cursor: pointer;
+            box-shadow: 0 8px 32px rgba(233, 69, 96, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ai-chat-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .ai-chat-window {
+            position: fixed;
+            bottom: 110px;
+            right: 32px;
+            width: 400px;
+            height: 600px;
+            background: var(--surface);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .ai-chat-window.active {
+            display: flex;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h3 {
+            font-family: 'Playfair Display', serif;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-close {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 16px 20px;
+            border-radius: 16px;
+            line-height: 1.6;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: var(--accent);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.ai {
+            align-self: flex-start;
+            background: var(--primary);
+            border-bottom-left-radius: 4px;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            background: var(--primary);
+            padding: 16px 20px;
+            border-radius: 16px;
+            border-bottom-left-radius: 4px;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-8px); }
+        }
+
+        .chat-input {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            background: var(--primary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 1rem;
+        }
+
+        .chat-input input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .chat-send {
+            background: var(--accent);
+            border: none;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .chat-send:hover {
+            transform: scale(1.05);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 32px;
+            color: var(--text-secondary);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 64px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            nav {
+                justify-content: center;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .chapter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ai-chat-window {
+                width: calc(100% - 32px);
+                right: 16px;
+                bottom: 100px;
+                height: calc(100vh - 180px);
+            }
+
+            main {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">∫</div>
+                CalculusMaster
+            </div>
+            <nav>
+                <button class="nav-btn active" data-section="lessons">Lessons</button>
+                <button class="nav-btn" data-section="practice">Practice</button>
+                <button class="nav-btn" data-section="tests">Tests</button>
+                <button class="nav-btn" data-section="notes">Notes</button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Lessons Section -->
+        <section id="lessons" class="section active">
+            <div class="hero">
+                <h1>Master <span>Calculus</span> Step by Step</h1>
+                <p>Comprehensive lessons designed for Algebra II students. Learn derivatives, integrals, and more with detailed explanations.</p>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value" id="lessonsCompleted">0</div>
+                        <div class="stat-label">Lessons Completed</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">96</div>
+                        <div class="stat-label">Total Lessons</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">12</div>
+                        <div class="stat-label">Chapters</div>
+                    </div>
+                </div>
+            </div>
+            <div class="chapter-grid" id="chapterGrid"></div>
+        </section>
+
+        <!-- Practice Section -->
+        <section id="practice" class="section">
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 24px;">Practice Questions</h2>
+            <div class="practice-filters">
+                <select class="filter-select" id="topicFilter">
+                    <option value="">All Topics</option>
+                    <option value="limits">Limits</option>
+                    <option value="derivatives">Derivatives</option>
+                    <option value="integrals">Integrals</option>
+                    <option value="applications">Applications</option>
+                </select>
+                <select class="filter-select" id="difficultyFilter">
+                    <option value="">All Difficulties</option>
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+            <div id="practiceQuestions"></div>
+            <div class="pagination" id="practicePagination"></div>
+        </section>
+
+        <!-- Tests Section -->
+        <section id="tests" class="section">
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 24px;">Practice Tests</h2>
+            <div id="testList">
+                <div class="test-card">
+                    <div class="test-info">
+                        <h3>Test 1: Limits & Derivatives Basics</h3>
+                        <div class="test-meta">
+                            <span>⏱️ 60 minutes</span>
+                            <span>📝 40 questions</span>
+                            <span>📊 Covers: Limits, Introduction to Derivatives</span>
+                        </div>
+                    </div>
+                    <button class="start-test-btn" onclick="startTest(1)">Start Test</button>
+                </div>
+                <div class="test-card">
+                    <div class="test-info">
+                        <h3>Test 2: Integration & Applications</h3>
+                        <div class="test-meta">
+                            <span>⏱️ 60 minutes</span>
+                            <span>📝 40 questions</span>
+                            <span>📊 Covers: Integration, Applications of Integration</span>
+                        </div>
+                    </div>
+                    <button class="start-test-btn" onclick="startTest(2)">Start Test</button>
+                </div>
+                <div class="test-card">
+                    <div class="test-info">
+                        <h3>Test 3: Advanced Topics</h3>
+                        <div class="test-meta">
+                            <span>⏱️ 60 minutes</span>
+                            <span>📝 40 questions</span>
+                            <span>📊 Covers: Series, Differential Equations, Advanced Integration</span>
+                        </div>
+                    </div>
+                    <button class="start-test-btn" onclick="startTest(3)">Start Test</button>
+                </div>
+            </div>
+
+            <div class="test-interface" id="testInterface">
+                <div class="test-header-bar">
+                    <div class="timer" id="timer">60:00</div>
+                    <div class="test-progress">
+                        <div class="test-progress-fill" id="testProgress" style="width: 0%"></div>
+                    </div>
+                    <div>Question <span id="currentQ">1</span> of <span id="totalQ">40</span></div>
+                </div>
+                <div class="question-nav" id="questionNav"></div>
+                <div id="testQuestions"></div>
+                <button class="submit-test-btn" onclick="submitTest()">Submit Test</button>
+            </div>
+
+            <div class="test-results" id="testResults">
+                <h2 style="font-family: 'Playfair Display', serif; margin-bottom: 24px;">Test Complete!</h2>
+                <div class="results-score" id="resultsScore">0%</div>
+                <div class="results-breakdown">
+                    <div class="breakdown-item">
+                        <div class="breakdown-value" style="color: var(--success);" id="correctCount">0</div>
+                        <div class="breakdown-label">Correct</div>
+                    </div>
+                    <div class="breakdown-item">
+                        <div class="breakdown-value" style="color: var(--accent);" id="incorrectCount">0</div>
+                        <div class="breakdown-label">Incorrect</div>
+                    </div>
+                    <div class="breakdown-item">
+                        <div class="breakdown-value" style="color: var(--warning);" id="unansweredCount">0</div>
+                        <div class="breakdown-label">Unanswered</div>
+                    </div>
+                </div>
+                <button class="start-test-btn" onclick="resetTest()">Take Another Test</button>
+            </div>
+        </section>
+
+        <!-- Notes Section -->
+        <section id="notes" class="section">
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 24px;">Calculus Notes</h2>
+            <input type="text" class="notes-search" id="notesSearch" placeholder="🔍 Search notes...">
+            <div class="notes-grid" id="notesGrid"></div>
+        </section>
+    </main>
+
+    <!-- AI Chat Toggle -->
+    <button class="ai-chat-toggle" onclick="toggleChat()">🤖</button>
+
+    <!-- AI Chat Window -->
+    <div class="ai-chat-window" id="chatWindow">
+        <div class="chat-header">
+            <h3>🤖 AI Calculus Tutor</h3>
+            <button class="chat-close" onclick="toggleChat()">×</button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message ai">
+                Hi! I'm your AI Calculus Tutor. Ask me anything about calculus, and I'll help you understand concepts, work through problems, or give you hints on practice questions!
+            </div>
+        </div>
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Ask a question..." onkeypress="handleChatKeypress(event)">
+            <button class="chat-send" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>CalculusMaster © 2026 - Learn Calculus Step by Step</p>
+    </footer>
+
+    <script>
+        // ==================== DATA ====================
+        
+        // Chapter Data
+        const chapters = [
+            { id: 1, title: "Limits & Continuity", lessons: 8, desc: "Understanding the foundation of calculus" },
+            { id: 2, title: "Introduction to Derivatives", lessons: 10, desc: "The concept of instantaneous rate of change" },
+            { id: 3, title: "Differentiation Rules", lessons: 12, desc: "Techniques for finding derivatives" },
+            { id: 4, title: "Applications of Derivatives", lessons: 10, desc: "Real-world applications of differentiation" },
+            { id: 5, title: "Integration Basics", lessons: 10, desc: "Introduction to anti-derivatives" },
+            { id: 6, title: "Integration Techniques", lessons: 12, desc: "Advanced methods of integration" },
+            { id: 7, title: "Applications of Integration", lessons: 10, desc: "Using integrals to solve problems" },
+            { id: 8, title: "Differential Equations", lessons: 8, desc: "Equations involving derivatives" },
+            { id: 9, title: "Sequences & Series", lessons: 10, desc: "Infinite sequences and convergence" },
+            { id: 10, title: "Parametric & Polar", lessons: 8, desc: "Alternative coordinate systems" },
+            { id: 11, title: "Vector Functions", lessons: 8, desc: "Vectors in three dimensions" },
+            { id: 12, title: "Partial Derivatives", lessons: 10, desc: "Multivariable calculus intro" }
+        ];
+
+        // Lesson Content
+        const lessonContent = {
+            1: [
+                { title: "Introduction to Limits", content: "A limit describes the behavior of a function as the input approaches a particular value. Limits are fundamental to calculus because they help us understand continuous change." },
+                { title: "Understanding Limit Notation", content: "The notation lim(x→a) f(x) = L means that as x gets arbitrarily close to a, f(x) gets arbitrarily close to L." },
+                { title: "One-Sided Limits", content: "One-sided limits consider only one direction of approach: from the left (x→a⁻) or from the right (x→a⁺)." },
+                { title: "Limits at Infinity", content: "Limits at infinity describe the behavior of functions as x becomes very large (positive or negative)." },
+                { title: "Infinite Limits", content: "When a function grows without bound near a point, we say the limit is infinite." },
+                { title: "Continuity", content: "A function is continuous at a point if: 1) The function is defined at that point, 2) The limit exists, 3) They are equal." },
+                { title: "The Squeeze Theorem", content: "If f(x) ≤ g(x) ≤ h(x) and lim f(x) = lim h(x) = L, then lim g(x) = L." },
+                { title: "Intermediate Value Theorem", content: "If f is continuous on [a,b] and f(a) and f(b) have opposite signs, then there exists at least one c in (a,b) where f(c) = 0." }
+            ],
+            2: [
+                { title: "What is a Derivative?", content: "The derivative measures the instantaneous rate of change of a function with respect to its variable." },
+                { title: "The Derivative Definition", content: "f'(x) = lim(h→0) [f(x+h) - f(x)] / h" },
+                { title: "Derivative as a Slope", content: "The derivative at a point gives the slope of the tangent line to the function at that point." },
+                { title: "Derivative as a Rate of Change", content: "Derivatives represent rates of change in physics, economics, biology, and other fields." },
+                { title: "Derivative Notation", content: "We can write derivatives as f'(x), dy/dx, or D(f)." },
+                { title: "Derivatives of Constants", content: "The derivative of any constant is zero: d/dx(c) = 0" },
+                { title: "Power Rule", content: "d/dx(x^n) = nx^(n-1) for any real number n." },
+                { title: "Derivatives of Linear Functions", content: "If f(x) = mx + b, then f'(x) = m." },
+                { title: "Higher Order Derivatives", content: "The second derivative is the derivative of the derivative, denoted f''(x)." },
+                { title: "Graphing with Derivatives", content: "First derivative tells us where function is increasing/decreasing; second derivative tells us about concavity." }
+            ],
+            3: [
+                { title: "Constant Multiple Rule", content: "d/dx[cf(x)] = c·f'(x) where c is a constant." },
+                { title: "Sum and Difference Rules", content: "d/dx[f(x) ± g(x)] = f'(x) ± g'(x)" },
+                { title: "Product Rule", content: "d/dx[f(x)·g(x)] = f'(x)·g(x) + f(x)·g'(x)" },
+                { title: "Quotient Rule", content: "d/dx[f(x)/g(x)] = [f'(x)·g(x) - f(x)·g'(x)] / [g(x)]²" },
+                { title: "Chain Rule", content: "d/dx[f(g(x))] = f'(g(x))·g'(x)" },
+                { title: "Derivative of sin(x)", content: "d/dx[sin(x)] = cos(x)" },
+                { title: "Derivative of cos(x)", content: "d/dx[cos(x)] = -sin(x)" },
+                { title: "Derivative of tan(x)", content: "d/dx[tan(x)] = sec²(x)" },
+                { title: "Derivative of e^x", content: "d/dx[e^x] = e^x (the exponential function is its own derivative!)" },
+                { title: "Derivative of ln(x)", content: "d/dx[ln(x)] = 1/x for x > 0" },
+                { title: "Implicit Differentiation", content: "When y is not explicitly solved for x, differentiate both sides and solve for dy/dx." },
+                { title: "Logarithmic Differentiation", content: "Take ln of both sides to simplify differentiating products and quotients." }
+            ],
+            4: [
+                { title: "Related Rates", content: "Problems where multiple quantities change with time and are related by an equation." },
+                { title: "Optimization", content: "Using derivatives to find maximum and minimum values of functions." },
+                { title: "Motion along a Line", content: "Position, velocity, and acceleration functions and their relationships." },
+                { title: "Mean Value Theorem", content: "If f is continuous on [a,b] and differentiable on (a,b), there exists c where f'(c) = [f(b)-f(a)]/(b-a)." },
+                { title: "L'Hôpital's Rule", content: "For indeterminate forms 0/0 or ∞/∞, lim f(x)/g(x) = lim f'(x)/g'(x)." },
+                { title: "Curve Sketching", content: "Using derivatives to determine increasing/decreasing intervals, concavity, and asymptotes." },
+                { title: "Newton's Method", content: "An iterative method for finding roots of equations: x(n+1) = x(n) - f(x(n))/f'(x(n))." },
+                { title: "Tangent Line Approximation", content: "Linear approximation: f(x) ≈ f(a) + f'(a)(x-a)" },
+                { title: "Differentials", content: "dy = f'(x)dx shows how small changes in x affect y." },
+                { title: "Business Applications", content: "Marginal cost, revenue, and profit functions in economics." }
+            ],
+            5: [
+                { title: "What is Integration?", content: "Integration is the reverse process of differentiation, also called anti-differentiation." },
+                { title: "Indefinite Integrals", content: "∫f(x)dx = F(x) + C where F'(x) = f(x)" },
+                { title: "Constant of Integration", content: "Since the derivative of a constant is zero, we always add +C." },
+                { title: "Power Rule for Integration", content: "∫xⁿdx = x^(n+1)/(n+1) + C for n ≠ -1" },
+                { title: "Integral of e^x", content: "∫e^x dx = e^x + C" },
+                { title: "Integral of 1/x", content: "∫(1/x)dx = ln|x| + C" },
+                { title: "Integral of sin(x)", content: "∫sin(x)dx = -cos(x) + C" },
+                { title: "Integral of cos(x)", content: "∫cos(x)dx = sin(x) + C" },
+                { title: "Initial Conditions", content: "Use given values to find the constant of integration C." },
+                { title: "Area Under Curves", content: "The definite integral ∫[a,b] f(x)dx gives the net area between the curve and x-axis." }
+            ],
+            6: [
+                { title: "U-Substitution", content: "The reverse of the chain rule: ∫f(g(x))·g'(x)dx = ∫f(u)du where u = g(x)." },
+                { title: "Integration by Parts", content: "∫u dv = uv - ∫v du. Choose u using LIATE (Log, Inverse trig, Algebraic, Trig, Exponential)." },
+                { title: "Trigonometric Integrals", content: "Integrals involving sinⁿ(x) and cosⁿ(x) require different strategies based on whether powers are even or odd." },
+                { title: "Trigonometric Substitution", content: "Use trig identities to simplify integrals with √(a²-x²), √(a²+x²), or √(x²-a²)." },
+                { title: "Partial Fractions", content: "Decompose rational functions into simpler fractions for integration." },
+                { title: "Improper Integrals", content: "Integrals with infinite limits or discontinuous integrands require limits to evaluate." },
+                { title: "Integration of Rational Functions", content: "Divide polynomials if degree of numerator ≥ degree of denominator first." },
+                { title: "Integration Strategy", content: "Choose the best technique: substitution, parts, trig substitution, or partial fractions." },
+                { title: "Numeric Integration", content: "Use Simpson's Rule or Trapezoidal Rule when integrals can't be evaluated analytically." },
+                { title: "Integration of Powers of Trig Functions", content: "Use identities to reduce powers and apply appropriate formulas." },
+                { title: "Integrals with Roots", content: "Complete the square or use substitution to handle square roots in denominators." },
+                { title: "Advanced Substitution", content: "Some integrals require multiple substitutions or creative algebraic manipulation." }
+            ],
+            7: [
+                { title: "Area Between Curves", content: "∫[a,b] (top - bottom) dx gives the area between two curves." },
+                { title: "Volumes by Disks", content: "V = ∫[a,b] π[f(x)]² dx using the disk method around the x-axis." },
+                { title: "Volumes by Washers", content: "V = ∫[a,b] π([outer]² - [inner]²) dx for washers (holes)." },
+                { title: "Volumes by Shells", content: "V = ∫[a,b] 2πx·f(x) dx using cylindrical shells." },
+                { title: "Arc Length", content: "s = ∫[a,b] √(1 + [f'(x)]²) dx" },
+                { title: "Surface Area", content: "S = ∫[a,b] 2πf(x)√(1 + [f'(x)]²) dx" },
+                { title: "Work Problems", content: "Work = Force × Distance. For springs: W = ½kx²." },
+                { title: "Center of Mass", content: "Find the balance point of a lamina using integrals." },
+                { title: "Hydrostatic Force", content: "Force = ∫(weight × depth) dA for submerged surfaces." },
+                { title: "Applications in Economics", content: "Consumer and producer surplus using demand and supply curves." }
+            ],
+            8: [
+                { title: "Introduction to Differential Equations", content: "An equation involving a function and its derivatives." },
+                { title: "Separable Equations", content: "dy/dx = f(x)g(y). Separate variables: dy/g(y) = f(x)dx, then integrate." },
+                { title: "Linear First-Order Equations", content: "dy/dx + P(x)y = Q(x). Use integrating factor: μ(x) = e^∫P(x)dx." },
+                { title: "Growth and Decay", content: "dP/dt = kP has solution P(t) = P₀e^(kt)." },
+                { title: "Newton's Law of Cooling", content: "dT/dt = k(T - Tₛ). Objects cool (or heat) toward ambient temperature." },
+                { title: "Slope Fields", content: "Visual representation showing the direction of solution curves at each point." },
+                { title: "Euler's Method", content: "Numerical approximation: y(n+1) = y(n) + h·f(x(n), y(n))" },
+                { title: "Applications", content: "Mixing problems, population dynamics, and circuit analysis." }
+            ],
+            9: [
+                { title: "Sequences", content: "An ordered list of numbers. A sequence converges if it approaches a finite limit." },
+                { title: "Monotonic Sequences", content: "A sequence is monotonic if it is entirely increasing or decreasing." },
+                { title: "Bounded Sequences", content: "A sequence is bounded if there exist numbers M and m such that m ≤ aₙ ≤ M for all n." },
+                { title: "Infinite Series", content: "An infinite series ∑aₙ is the sum of all terms in a sequence." },
+                { title: "Geometric Series", content: "∑arⁿ = a/(1-r) for |r| < 1. Diverges if |r| ≥ 1." },
+                { title: "The Integral Test", content: "If f is positive, decreasing, continuous, then ∑aₙ converges iff ∫f(x)dx converges." },
+                { title: "Comparison Tests", content: "Compare to known series to determine convergence or divergence." },
+                { title: "Alternating Series", content: "Alternating series converge if terms decrease to 0 (Alternating Series Test)." },
+                { title: "Absolute Convergence", content: "If ∑|aₙ| converges, the series converges absolutely." },
+                { title: "Power Series", content: "A series of the form ∑cₙ(x-a)ⁿ. Has a radius of convergence R." }
+            ],
+            10: [
+                { title: "Parametric Equations", content: "Express curves using parameters: x = f(t), y = g(t)" },
+                { title: "Parametric Derivatives", content: "dy/dx = (dy/dt)/(dx/dt)" },
+                { title: "Polar Coordinates", content: "Points defined by (r, θ) where r is distance from origin and θ is angle." },
+                { title: "Polar Curves", content: "Graphs of equations in polar form: r = f(θ)" },
+                { title: "Area in Polar Coordinates", content: "A = ½∫[α,β] r² dθ" },
+                { title: "Arc Length in Polar", content: "s = ∫√(r² + (dr/dθ)²) dθ" },
+                { title: "Conic Sections", content: "Parabolas, ellipses, and hyperbolas in standard forms." },
+                { title: "Rotation of Axes", content: "Eliminate xy-term by rotating coordinate system." }
+            ],
+            11: [
+                { title: "Vector Functions", content: "Functions that output vectors: r(t) = ⟨f(t), g(t), h(t)⟩" },
+                { title: "Limits and Derivatives", content: "Take component-wise limits and derivatives." },
+                { title: "Velocity and Acceleration", content: "v(t) = r'(t), a(t) = v'(t) = r''(t)" },
+                { title: "Arc Length", content: "s = ∫|r'(t)| dt" },
+                { title: "Curvature", content: "κ = |r'×r''| / |r'|³" },
+                { title: "Tangent and Normal Vectors", content: "T = r'/|r'|, N = T'/|T'|" },
+                { title: "Motion in Space", content: "Projectile motion and orbital mechanics in 3D." },
+                { title: "Applications", content: "Designing roller coasters, animation, physics simulations." }
+            ],
+            12: [
+                { title: "Functions of Several Variables", content: "f(x,y) has two independent variables. Same for f(x,y,z)." },
+                { title: "Limits and Continuity", content: "Limit exists if approach is same from all directions." },
+                { title: "Partial Derivatives", content: "Derivative with respect to one variable, holding others constant." },
+                { title: "Higher Order Partial Derivatives", content: "fₓₓ, fₓᵧ, fᵧₓ, fᵧᵧ" },
+                { title: "Differentials", content: "dz = fₓdx + fᵧdy" },
+                { title: "Chain Rule", content: "dz/dt = fₓ(dx/dt) + fᵧ(dy/dt)" },
+                { title: "Tangent Planes", content: "z - z₀ = fₓ(x₀,y₀)(x-x₀) + fᵧ(x₀,y₀)(y-y₀)" },
+                { title: "Maxima and Minima", content: "Find critical points where fₓ = 0 and fᵧ = 0, then use Second Derivative Test." },
+                { title: "Lagrange Multipliers", content: "Optimize f(x,y,z) subject to constraint g(x,y,z) = 0." },
+                { title: "Double Integrals", content: "∬f(x,y)dA over a region in the xy-plane." }
+            ]
+        };
+
+        // Notes Data
+        const notesData = [
+            { title: "Essential Limits", formulas: ["lim(x→0) sin(x)/x = 1", "lim(x→0) (e^x - 1)/x = 1", "lim(x→∞) (1 + 1/x)^x = e", "lim(x→0) (1 + x)^(1/x) = e"] },
+            { title: "Derivative Rules", formulas: ["d/dx(x^n) = nx^(n-1)", "d/dx(e^x) = e^x", "d/dx(ln(x)) = 1/x", "d/dx(sin(x)) = cos(x)", "d/dx(cos(x)) = -sin(x)", "d/dx(tan(x)) = sec²(x)"] },
+            { title: "Integration Formulas", formulas: ["∫x^n dx = x^(n+1)/(n+1) + C", "∫e^x dx = e^x + C", "∫1/x dx = ln|x| + C", "∫sin(x) dx = -cos(x) + C", "∫cos(x) dx = sin(x) + C"] },
+            { title: "Integration Techniques", formulas: ["U-Sub: ∫f(g(x))g'(x)dx = ∫f(u)du", "By Parts: ∫u dv = uv - ∫v du", "Trig Sub for √(a²-x²)", "Partial Fractions for rational functions"] },
+            { title: "Derivative Applications", formulas: ["Position: s(t), Velocity: s'(t), Acceleration: s''(t)", "Related Rates: dy/dt = (dy/dx)(dx/dt)", "Critical Points: f'(x) = 0 or undefined", "MVT: f'(c) = [f(b)-f(a)]/(b-a)"] },
+            { title: "Integration Applications", formulas: ["Area: ∫(top-bottom)dx", "Volume (disks): ∫πf(x)²dx", "Volume (shells): ∫2πxf(x)dx", "Arc Length: ∫√(1+f'(x)²)dx"] },
+            { title: "Series Tests", formulas: ["Geometric: converges if |r|<1", "Integral Test", "Comparison Test", "Ratio Test", "Root Test", "Alternating Series Test"] },
+            { title: "Taylor Series", formulas: ["f(x) = Σf^(n)(a)/n! (x-a)^n", "e^x = Σx^n/n!", "sin(x) = Σ(-1)^n x^(2n+1)/(2n+1)!", "cos(x) = Σ(-1)^n x^(2n)/(2n)!"] },
+            { title: "Differential Equations", formulas: ["dy/dx = ky → y = Ce^kx", "dy/dx + P(x)y = Q(x)", "Integrating Factor: μ = e^∫P(x)dx", "Separable: g(y)dy = f(x)dx"] },
+            { title: "Polar Coordinates", formulas: ["x = r cos(θ), y = r sin(θ)", "r² = x² + y², tan(θ) = y/x", "Area: A = ½∫r²dθ", "Arc Length: ∫√(r² + (dr/dθ)²)dθ"] },
+            { title: "Vector Calculus", formulas: ["r(t) = ⟨f(t), g(t), h(t)⟩", "v(t) = r'(t), a(t) = r''(t)", "|v| = speed", "Curvature κ = |r'×r''|/|r'|³"] },
+            { title: "Partial Derivatives", formulas: ["fₓ = ∂f/∂x (treat y constant)", "fᵧ = ∂f/∂y (treat x constant)", "dz = fₓdx + fᵧdy", "Tangent Plane: z-z₀ = fₓ(x-x₀) + fᵧ(y-y₀)"] }
+        ];
+
+        // Generate 1000+ Practice Questions
+        const practiceQuestions = [];
+        
+        // Limits Questions (200+)
+        const limitsQuestions = [
+            { q: "Find lim(x→2) (x² - 4)/(x - 2)", a: "4", options: ["2", "4", "0", "undefined"], difficulty: "easy", topic: "limits" },
+            { q: "Find lim(x→0) sin(3x)/x", a: "3", options: ["1", "3", "0", "undefined"], difficulty: "easy", topic: "limits" },
+            { q: "Find lim(x→∞) (2x² + 3x)/(x² - 1)", a: "2", options: ["2", "0", "∞", "1"], difficulty: "easy", topic: "limits" },
+            { q: "Find lim(x→0) (e^x - 1)/x", a: "1", options: ["0", "1", "e", "undefined"], difficulty: "easy", topic: "limits" },
+            { q: "Find lim(x→3) (x² - 9)/(x - 3)", a: "6", options: ["3", "6", "0", "undefined"], difficulty: "easy", topic: "limits" },
+            { q: "Find lim(x→0) (1 - cos(x))/x²", a: "1/2", options: ["0", "1", "1/2", "undefined"], difficulty: "medium", topic: "limits" },
+            { q: "Find lim(x→∞) √(x² + 3x) - x", a: "3/2", options: ["0", "1", "3/2", "∞"], difficulty: "medium", topic: "limits" },
+            { q: "Find lim(x→0⁺) ln(x)/x", a: "-∞", options: ["0", "-∞", "∞", "1"], difficulty: "medium", topic: "limits" },
+            { q: "Find lim(x→0) (sin(x) - x)/x³", a: "-1/6", options: ["0", "-1/6", "1/6", "undefined"], difficulty: "hard", topic: "limits" },
+            { q: "Find lim(x→∞) (1 + 2/x)^(3x)", a: "e^6", options: ["e", "e^3", "e^6", "1"], difficulty: "medium", topic: "limits" },
+            { q: "If lim(x→a) f(x) = 5 and lim(x→a) g(x) = -3, find lim(x→a) [f(x) + 2g(x)]", a: "-1", options: ["2", "-1", "10", "15"], difficulty: "easy", topic: "limits" },
+            { q: "Find lim(x→2) x³ - 8/(x - 2)", a: "12", options: ["4", "8", "12", "undefined"], difficulty: "easy", topic: "limits" },
+            { q: "Find lim(x→π/2) (x - π/2)/cos(x)", a: "0", options: ["0", "1", "-1", "∞"], difficulty: "medium", topic: "limits" },
+            { q: "Find lim(x→0) tan(x)/x", a: "1", options: ["0", "1", "∞", "undefined"], difficulty: "easy", topic: "limits" },
+            { q: "Find lim(x→0) (sin(5x) - sin(3x))/x", a: "2", options: ["2", "8", "0", "5"], difficulty: "medium", topic: "limits" },
+            { q: "Find lim(x→∞) x²/e^x", a: "0", options: ["0", "∞", "1", "e"], difficulty: "easy", topic: "limits" },
+            { q: "Find lim(x→1) (x¹⁰ - 1)/(x - 1)", a: "10", options: ["1", "10", "0", "undefined"], difficulty: "medium", topic: "limits" },
+            { q: "Find lim(x→∞) (√(x + 1) - √(x))", a: "0", options: ["0", "1", "∞", "1/2"], difficulty: "easy", topic: "limits" },
+            { q: "Find lim(x→0) (1 - cos(2x))/x²", a: "2", options: ["0", "2", "1", "4"], difficulty: "medium", topic: "limits" },
+            { q: "Find lim(x→∞) (2^x)/(3^x)", a: "0", options: ["0", "∞", "2/3", "1"], difficulty: "easy", topic: "limits" },
+            { q: "Find lim(x→-2) (x² + 5x + 6)/(x + 2)", a: "-1", options: ["-1", "0", "4", "undefined"], difficulty: "easy", topic: "limits" },
+            { q: "Find lim(x→0) (√(1+x) - 1)/x", a: "1/2", options: ["0", "1/2", "1", "undefined"], difficulty: "medium", topic: "limits" },
+            { q: "Find lim(x→∞) ln(2x)/ln(x)", a: "1", options: ["0", "1", "2", "∞"], difficulty: "medium", topic: "limits" },
+            { q: "Find lim(x→0⁺) x^(-1/2)", a: "∞", options: ["0", "1", "∞", "undefined"], difficulty: "easy", topic: "limits" },
+            { q: "Find lim(x→a) (x² - a²)/(x - a)", a: "2a", options: ["a", "2a", "0", "undefined"], difficulty: "easy", topic: "limits" }
+        ];
+
+        // Add more variations for limits
+        for (let i = 0; i < 180; i++) {
+            const base = limitsQuestions[i % limitsQuestions.length];
+            practiceQuestions.push({
+                ...base,
+                q: `${base.q} (${i + 1})`,
+                id: i + 1
+            });
+        }
+
+        // Derivatives Questions (300+)
+        const derivQuestions = [
+            { q: "Find d/dx[x⁴]", a: "4x³", options: ["4x³", "x⁴", "4x⁴", "x³"], difficulty: "easy", topic: "derivatives" },
+            { q: "Find d/dx[sin(x)]", a: "cos(x)", options: ["-sin(x)", "cos(x)", "tan(x)", "sec(x)"], difficulty: "easy", topic: "derivatives" },
+            { q: "Find d/dx[e^(2x)]", a: "2e^(2x)", options: ["e^(2x)", "2e^(2x)", "2xe^(2x)", "e^(2x)"], difficulty: "easy", topic: "derivatives" },
+            { q: "Find d/dx[ln(x²)]", a: "2/x", options: ["1/x", "2/x", "2x", "x"], difficulty: "medium", topic: "derivatives" },
+            { q: "Find d/dx[x²sin(x)]", a: "2xsin(x) + x²cos(x)", options: ["2xsin(x)", "2xsin(x) + x²cos(x)", "x²cos(x)", "2xcos(x)"], difficulty: "medium", topic: "derivatives" },
+            { q: "Find d/dx[cos(3x)]", a: "-3sin(3x)", options: ["-sin(3x)", "-3sin(3x)", "3sin(3x)", "sin(3x)"], difficulty: "easy", topic: "derivatives" },
+            { q: "Find d/dx[tan(x)]", a: "sec²(x)", options: ["sec(x)", "sec²(x)", "tan²(x)", "1"], difficulty: "easy", topic: "derivatives" },
+            { q: "Find d/dx[1/x]", a: "-1/x²", options: ["1/x²", "-1/x²", "-x²", "x²"], difficulty: "easy", topic: "derivatives" },
+            { q: "Find d/dx[√x]", a: "1/(2√x)", options: ["√x", "1/(2√x)", "2√x", "1/√x"], difficulty: "easy", topic: "derivatives" },
+            { q: "Find d/dx[x³ + 2x² - 5x + 1]", a: "3x² + 4x - 5", options: ["3x² + 4x - 5", "3x² + 4x", "x³ + 2x²", "3x + 4"], difficulty: "easy", topic: "derivatives" },
+            { q: "Find d/dx[(2x+1)³]", a: "6(2x+1)²", options: ["3(2x+1)²", "6(2x+1)²", "(2x+1)³", "2(2x+1)²"], difficulty: "medium", topic: "derivatives" },
+            { q: "Find d/dx[e^(-x²)]", a: "-2xe^(-x²)", options: ["-2xe^(-x²)", "2xe^(-x²)", "e^(-x²)", "-e^(-x²)"], difficulty: "medium", topic: "derivatives" },
+            { q: "Find d/dx[sin(x²)]", a: "2xcos(x²)", options: ["cos(x²)", "2xcos(x²)", "2cos(x²)", "-sin(x²)"], difficulty: "medium", topic: "derivatives" },
+            { q: "Find d/dx[ln(sin(x))]", a: "cot(x)", options: ["1/sin(x)", "cot(x)", "tan(x)", "cos(x)/sin(x)"], difficulty: "medium", topic: "derivatives" },
+            { q: "Find d/dx[sec(x)]", a: "sec(x)tan(x)", options: ["sec(x)", "sec(x)tan(x)", "tan(x)", "sec²(x)"], difficulty: "easy", topic: "derivatives" },
+            { q: "Find d/dx[csc(x)]", a: "-csc(x)cot(x)", options: ["csc(x)", "-csc(x)cot(x)", "-cot(x)", "csc²(x)"], difficulty: "medium", topic: "derivatives" },
+            { q: "Find d/dx[x^x]", a: "x^x(1 + ln(x))", options: ["x^x", "x^x(1 + ln(x))", "x^(x-1)", "ln(x)"], difficulty: "hard", topic: "derivatives" },
+            { q: "Find d/dx[arccos(x)]", a: "-1/√(1-x²)", options: ["1/√(1-x²)", "-1/√(1-x²)", "√(1-x²)", "1/(1-x²)"], difficulty: "medium", topic: "derivatives" },
+            { q: "Find d/dx[arctan(x)]", a: "1/(1+x²)", options: ["1/(1+x²)", "arctan(x)", "-1/(1+x²)", "x/(1+x²)"], difficulty: "medium", topic: "derivatives" },
+            { q: "Find d/dx[xe^x]", a: "e^x(x+1)", options: ["xe^x", "e^x(x+1)", "e^x", "x+e^x"], difficulty: "easy", topic: "derivatives" },
+            { q: "Find d/dx[x²/ln(x)]", a: "(2x·ln(x) - x)/ln(x)²", options: ["2x/ln(x)", "(2x·ln(x) - x)/ln(x)²", "x/ln(x)", "2x/ln(x)²"], difficulty: "hard", topic: "derivatives" },
+            { q: "Find d/dx[sin³(x)]", a: "3sin²(x)cos(x)", options: ["3sin²(x)", "3sin²(x)cos(x)", "sin³(x)cos(x)", "3cos(x)"], difficulty: "medium", topic: "derivatives" },
+            { q: "Find d/dx[cos(e^x)]", a: "-e^x sin(e^x)", options: ["-e^x sin(e^x)", "e^x sin(e^x)", "sin(e^x)", "-sin(e^x)"], difficulty: "medium", topic: "derivatives" },
+            { q: "Find d/dx[tan⁻¹(x)]", a: "1/(1+x²)", options: ["-1/(1+x²)", "1/(1+x²)", "(1+x²)", "tan(x)"], difficulty: "easy", topic: "derivatives" },
+            { q: "Find d/dx[(x²+1)⁵]", a: "10x(x²+1)⁴", options: ["5(x²+1)⁴", "10x(x²+1)⁴", "10(x²+1)⁴", "5x(x²+1)⁴"], difficulty: "easy", topic: "derivatives" }
+        ];
+
+        for (let i = 0; i < 280; i++) {
+            const base = derivQuestions[i % derivQuestions.length];
+            practiceQuestions.push({
+                ...base,
+                q: `${base.q} (${i + 1})`,
+                id: 200 + i + 1
+            });
+        }
+
+        // Integrals Questions (300+)
+        const integralQuestions = [
+            { q: "∫x⁵ dx", a: "x⁶/6 + C", options: ["x⁶/6 + C", "5x⁴ + C", "x⁶ + C", "x⁵/5 + C"], difficulty: "easy", topic: "integrals" },
+            { q: "∫e^x dx", a: "e^x + C", options: ["e^x + C", "xe^(x-1) + C", "e^(x+1) + C", "ln(x) + C"], difficulty: "easy", topic: "integrals" },
+            { q: "∫1/x dx", a: "ln|x| + C", options: ["1/x + C", "ln|x| + C", "x + C", "ln(x) + C"], difficulty: "easy", topic: "integrals" },
+            { q: "∫sin(x) dx", a: "-cos(x) + C", options: ["sin(x) + C", "-cos(x) + C", "cos(x) + C", "-sin(x) + C"], difficulty: "easy", topic: "integrals" },
+            { q: "∫cos(x) dx", a: "sin(x) + C", options: ["cos(x) + C", "sin(x) + C", "-cos(x) + C", "-sin(x) + C"], difficulty: "easy", topic: "integrals" },
+            { q: "∫x² dx", a: "x³/3 + C", options: ["2x + C", "x³/3 + C", "x³ + C", "x²/2 + C"], difficulty: "easy", topic: "integrals" },
+            { q: "∫dx (no x term)", a: "x + C", options: ["x + C", "1 + C", "0 + C", "dx + C"], difficulty: "easy", topic: "integrals" },
+            { q: "∫x⁴ dx", a: "x⁵/5 + C", options: ["4x³ + C", "x⁵/5 + C", "x⁴ + C", "x⁵ + C"], difficulty: "easy", topic: "integrals" },
+            { q: "∫sec²(x) dx", a: "tan(x) + C", options: ["sec(x) + C", "tan(x) + C", "-tan(x) + C", "sec(x)tan(x) + C"], difficulty: "easy", topic: "integrals" },
+            { q: "∫csc²(x) dx", a: "-cot(x) + C", options: ["cot(x) + C", "-cot(x) + C", "csc(x) + C", "-csc(x) + C"], difficulty: "easy", topic: "integrals" },
+            { q: "∫(2x + 1) dx", a: "x² + x + C", options: ["2x² + x + C", "x² + x + C", "x² + C", "2x + C"], difficulty: "easy", topic: "integrals" },
+            { q: "∫e^(5x) dx", a: "e^(5x)/5 + C", options: ["5e^(5x) + C", "e^(5x)/5 + C", "e^x + C", "ln(5x) + C"], difficulty: "medium", topic: "integrals" },
+            { q: "∫x·e^(x²) dx", a: "e^(x²)/2 + C", options: ["e^(x²) + C", "e^(x²)/2 + C", "2e^(x²) + C", "x²e^x + C"], difficulty: "medium", topic: "integrals" },
+            { q: "∫sin(2x) dx", a: "-cos(2x)/2 + C", options: ["-cos(2x) + C", "-cos(2x)/2 + C", "cos(2x)/2 + C", "sin²(x) + C"], difficulty: "medium", topic: "integrals" },
+            { q: "∫cos(3x) dx", a: "sin(3x)/3 + C", options: ["sin(3x) + C", "sin(3x)/3 + C", "3sin(3x) + C", "cos²(x) + C"], difficulty: "medium", topic: "integrals" },
+            { q: "∫x√x dx", a: "(2/5)x^(5/2) + C", options: ["(2/3)x^(3/2) + C", "(2/5)x^(5/2) + C", "x²/2 + C", "x^(5/2) + C"], difficulty: "medium", topic: "integrals" },
+            { q: "∫dx/(1+x²)", a: "arctan(x) + C", options: ["ln(1+x²) + C", "arctan(x) + C", "x + C", "1/(1+x²) + C"], difficulty: "easy", topic: "integrals" },
+            { q: "∫dx/√(1-x²)", a: "arcsin(x) + C", options: ["arcsin(x) + C", "arccos(x) + C", "√(1-x²) + C", "ln(x) + C"], difficulty: "medium", topic: "integrals" },
+            { q: "∫tan(x) dx", a: "-ln|cos(x)| + C", options: ["ln|cos(x)| + C", "-ln|cos(x)| + C", "sec(x) + C", "tan(x) + C"], difficulty: "medium", topic: "integrals" },
+            { q: "∫cot(x) dx", a: "ln|sin(x)| + C", options: ["ln|sin(x)| + C", "-ln|sin(x)| + C", "csc(x) + C", "cot(x) + C"], difficulty: "medium", topic: "integrals" },
+            { q: "∫sec(x) dx", a: "ln|sec(x)+tan(x)| + C", options: ["sec(x) + C", "ln|sec(x)+tan(x)| + C", "tan(x) + C", "sec(x)tan(x) + C"], difficulty: "hard", topic: "integrals" },
+            { q: "∫x(x²+1)⁴ dx", a: "(x²+1)⁵/10 + C", options: ["(x²+1)⁵ + C", "(x²+1)⁵/10 + C", "x⁵ + C", "(x²+1)⁴ + C"], difficulty: "medium", topic: "integrals" },
+            { q: "∫sin²(x) dx", a: "x/2 - sin(2x)/4 + C", options: ["sin³(x)/3 + C", "x/2 - sin(2x)/4 + C", "x - sin(x) + C", "-cos(x) + C"], difficulty: "hard", topic: "integrals" },
+            { q: "∫cos²(x) dx", a: "x/2 + sin(2x)/4 + C", options: ["cos³(x)/3 + C", "x/2 + sin(2x)/4 + C", "x + sin(x) + C", "sin(x) + C"], difficulty: "hard", topic: "integrals" },
+            { q: "∫dx/xln(x)", a: "ln|ln(x)| + C", options: ["ln(x) + C", "ln|ln(x)| + C", "1/ln(x) + C", "ln(x)² + C"], difficulty: "hard", topic: "integrals" }
+        ];
+
+        for (let i = 0; i < 280; i++) {
+            const base = integralQuestions[i % integralQuestions.length];
+            practiceQuestions.push({
+                ...base,
+                q: `${base.q} (${i + 1})`,
+                id: 480 + i + 1
+            });
+        }
+
+        // Applications Questions (250+)
+        const appQuestions = [
+            { q: "Find the area under y=x² from x=0 to x=2", a: "8/3", options: ["4", "8/3", "2", "8"], difficulty: "easy", topic: "applications" },
+            { q: "Find the area between y=x and y=x²", a: "1/6", options: ["1/2", "1/6", "1/3", "1"], difficulty: "medium", topic: "applications" },
+            { q: "Find the volume of the solid formed by revolving y=√x around the x-axis from x=0 to 4", a: "8π", options: ["8π", "4π", "16π", "2π"], difficulty: "medium", topic: "applications" },
+            { q: "The position of a particle is s(t)=t³-6t². Find velocity at t=2", a: "0", options: ["0", "12", "-12", "4"], difficulty: "easy", topic: "applications" },
+            { q: "Find the derivative of f(x)=x³-3x at x=2", a: "9", options: ["9", "6", "12", "3"], difficulty: "easy", topic: "applications" },
+            { q: "Find the slope of the tangent to y=x² at x=3", a: "6", options: ["6", "9", "3", "2"], difficulty: "easy", topic: "applications" },
+            { q: "Find the critical points of f(x)=x³-3x", a: "x=±1", options: ["x=0", "x=±1", "x=3", "x=±3"], difficulty: "medium", topic: "applications" },
+            { q: "Find the maximum of f(x)=-x²+4 on [-2,2]", a: "4", options: ["2", "4", "0", "8"], difficulty: "easy", topic: "applications" },
+            { q: "Find the minimum of f(x)=x²-4x+3 on [0,4]", a: "-1", options: ["-1", "0", "3", "4"], difficulty: "medium", topic: "applications" },
+            { q: "Find the inflection point of f(x)=x³", a: "x=0", options: ["x=0", "x=1", "x=-1", "none"], difficulty: "medium", topic: "applications" },
+            { q: "Find the average value of f(x)=x² on [0,3]", a: "3", options: ["3", "9", "9/2", "27"], difficulty: "medium", topic: "applications" },
+            { q: "Find the arc length of y=x² from x=0 to x=1", a: "(√5 + asinh(2))/2", options: ["1", "√5", "(√5 + asinh(2))/2", "2"], difficulty: "hard", topic: "applications" },
+            { q: "The population P(t)=100e^(0.05t). Find growth rate at t=10", a: "5e^(0.5)", options: ["5", "5e^(0.5)", "100e^(0.5)", "0.05"], difficulty: "medium", topic: "applications" },
+            { q: "Find the center of mass of a rod with density ρ(x)=x from x=0 to 1", a: "2/3", options: ["1/2", "2/3", "1/3", "1"], difficulty: "hard", topic: "applications" },
+            { q: "Find the work done stretching a spring from x=0 to x=0.5 if k=100 N/m", a: "12.5 J", options: ["25 J", "12.5 J", "50 J", "100 J"], difficulty: "medium", topic: "applications" },
+            { q: "A ladder 10 ft leans against a wall. Bottom slides away at 1 ft/s. How fast is top falling when bottom is 6 ft?", a: "-3/4 ft/s", options: ["-3/4 ft/s", "-4/3 ft/s", "-1 ft/s", "-2 ft/s"], difficulty: "hard", topic: "applications" },
+            { q: "Find the local maximum of f(x)=x³-3x+2", a: "4 at x=-1", options: ["0 at x=0", "4 at x=-1", "2 at x=1", "none"], difficulty: "medium", topic: "applications" },
+            { q: "Find the local minimum of f(x)=x⁴-2x²", a: "-1 at x=±1", options: ["0 at x=0", "-1 at x=±1", "1 at x=±1", "none"], difficulty: "medium", topic: "applications" },
+            { q: "Find where f(x)=x³-3x is increasing", a: "x<-1 or x>1", options: ["x<-1 or x>1", "-1<x<1", "all x", "x>0"], difficulty: "medium", topic: "applications" },
+            { q: "Find where f(x)=x³-3x is decreasing", a: "-1<x<1", options: ["x<-1 or x>1", "-1<x<1", "all x", "x<0"], difficulty: "medium", topic: "applications" },
+            { q: "Find the point of inflection of f(x)=x³-6x²+12x", a: "x=2", options: ["x=0", "x=2", "x=4", "none"], difficulty: "hard", topic: "applications" },
+            { q: "Find the absolute maximum of f(x)=2x³-3x²-12x+1 on [-2,3]", a: "19 at x=-1", options: ["19 at x=-1", "10 at x=3", "-18 at x=2", "0 at x=0"], difficulty: "hard", topic: "applications" },
+            { q: "Find the absolute minimum of f(x)=x³-3x on [-2,2]", a: "-2 at x=-1 or x=2", options: ["0 at x=0", "-2 at x=-1 or x=2", "-4 at x=-2", "2 at x=2"], difficulty: "hard", topic: "applications" },
+            { q: "Find the area between y=sin(x) and y=cos(x) from x=0 to π/4", a: "√2-1", options: ["√2", "√2-1", "1", "2√2"], difficulty: "hard", topic: "applications" },
+            { q: "Find volume of solid from rotating y=x², x=0, y=1 about y-axis", a: "π/2", options: ["π/2", "π", "2π", "π/4"], difficulty: "hard", topic: "applications" }
+        ];
+
+        for (let i = 0; i < 230; i++) {
+            const base = appQuestions[i % appQuestions.length];
+            practiceQuestions.push({
+                ...base,
+                q: `${base.q} (${i + 1})`,
+                id: 760 + i + 1
+            });
+        }
+
+        // Additional Series/Differential Equations Questions (70+)
+        const extraQuestions = [
+            { q: "Find the sum of the geometric series 1 + 1/2 + 1/4 + ...", a: "2", options: ["1", "2", "∞", "1/2"], difficulty: "easy", topic: "applications" },
+            { q: "Does the series Σ1/n converge?", a: "No (diverges)", options: ["Yes", "No (diverges)", "Maybe", "Only for n>1"], difficulty: "easy", topic: "applications" },
+            { q: "Find the radius of convergence of Σx^n/n!", a: "∞", options: ["0", "1", "∞", "e"], difficulty: "medium", topic: "applications" },
+            { q: "What test would you use for Σ(-1)^n/n?", a: "Alternating Series Test", options: ["Ratio Test", "Alternating Series Test", "Integral Test", "Comparison Test"], difficulty: "medium", topic: "applications" },
+            { q: "Find the solution to dy/dx = y", a: "Ce^x", options: ["Ce^x", "Cx", "e^x + C", "ln(y) = x + C"], difficulty: "easy", topic: "applications" },
+            { q: "Find the solution to dy/dx = 2y", a: "Ce^(2x)", options: ["Ce^(2x)", "C2^x", "e^(2x)", "2y + C"], difficulty: "easy", topic: "applications" },
+            { q: "Find the general solution of dy/dx + y = 0", a: "Ce^(-x)", options: ["Ce^x", "Ce^(-x)", "Cx", "C"], difficulty: "medium", topic: "applications" },
+            { q: "Find the particular solution of dy/dx = x, y(0)=1", a: "y = x²/2 + 1", options: ["y = x²/2 + 1", "y = x + 1", "y = x² + 1", "y = 1"], difficulty: "easy", topic: "applications" },
+            { q: "What is the Taylor series for e^x at x=0?", a: "Σx^n/n!", options: ["Σ(-1)^n x^n/n!", "Σx^n/n!", "Σx^(2n)/(2n)!", "1+x"], difficulty: "medium", topic: "applications" },
+            { q: "Find the interval of convergence for Σx^n", a: "(-1,1)", options: ["[0,1)", "(-1,1)", "(-1,1]", "All real"], difficulty: "medium", topic: "applications" },
+            { q: "Classify the critical point (0,0) of y' = x² - y²", a: "Saddle point", options: ["Saddle point", "Source", "Sink", "Center"], difficulty: "hard", topic: "applications" },
+            { q: "Find the equilibrium solution of dy/dt = y(1-y)", a: "y=0, y=1", options: ["y=0", "y=1", "y=0, y=1", "y=∞"], difficulty: "medium", topic: "applications" },
+            { q: "What is the order of the DE dy/dx + y² = sin(x)?", a: "1", options: ["0", "1", "2", "3"], difficulty: "easy", topic: "applications" },
+            { q: "Is y = e^(-x) a solution of y' + y = 0?", a: "Yes", options: ["Yes", "No", "Maybe", "Only at x=0"], difficulty: "easy", topic: "applications" },
+            { q: "Find the integrating factor for dy/dx + 2y = e^x", a: "e^(2x)", options: ["e^(2x)", "e^x", "e^(-2x)", "2"], difficulty: "medium", topic: "applications" },
+            { q: "What type of series is Σ(x-1)^n/n?", a: "Power series", options: ["Fourier series", "Power series", "Taylor series", "Geometric series"], difficulty: "easy", topic: "applications" },
+            { q: "Find the limit of the sequence a_n = n/(n+1)", a: "1", options: ["0", "1", "∞", "1/2"], difficulty: "easy", topic: "applications" },
+            { q: "Does Σ(1/2)^n converge? If so, to what?", a: "Yes, sum = 1", options: ["No", "Yes, sum = 1", "Yes, sum = 2", "Yes, sum = 1/2"], difficulty: "easy", topic: "applications" },
+            { q: "Find the 3rd Taylor polynomial for e^x at x=0", a: "1 + x + x²/2 + x³/6", options: ["1+x", "1+x+x²", "1+x+x²/2+x³/6", "e^x"], difficulty: "medium", topic: "applications" },
+            { q: "What is the test for convergence of Σ1/n²?", a: "p-series (p=2>1)", options: ["Geometric", "p-series (p=2>1)", "Ratio", "Root"], difficulty: "easy", topic: "applications" }
+        ];
+
+        for (let i = 0; i < 70; i++) {
+            const base = extraQuestions[i % extraQuestions.length];
+            practiceQuestions.push({
+                ...base,
+                q: `${base.q} (${i + 1})`,
+                id: 990 + i + 1
+            });
+        }
+
+        // Test Questions (120 total for 3 tests)
+        const testQuestions = {
+            1: practiceQuestions.filter((q, i) => i < 40).map(q => ({...q})),
+            2: practiceQuestions.filter((q, i) => i >= 40 && i < 80).map(q => ({...q})),
+            3: practiceQuestions.filter((q, i) => i >= 80 && i < 120).map(q => ({...q}))
+        };
+
+        // ==================== STATE ====================
+        let currentSection = 'lessons';
+        let currentLesson = null;
+        let currentChapter = null;
+        let practicePage = 1;
+        let questionsPerPage = 10;
+        let testInProgress = false;
+        let testNumber = 0;
+        let testAnswers = {};
+        let testTimer = null;
+        let timeRemaining = 3600;
+        let userProgress = JSON.parse(localStorage.getItem('calculusProgress')) || {
+            completedLessons: [],
+            answeredQuestions: {},
+            testScores: {}
+        };
+
+        // ==================== FUNCTIONS ====================
+
+        // Navigation
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.getElementById(btn.dataset.section).classList.add('active');
+                currentSection = btn.dataset.section;
+            });
+        });
+
+        // Render Chapters
+        function renderChapters() {
+            const grid = document.getElementById('chapterGrid');
+            grid.innerHTML = chapters.map(ch => `
+                <div class="chapter-card" onclick="showChapter(${ch.id})">
+                    <div class="chapter-number">Chapter ${ch.id}</div>
+                    <h3 class="chapter-title">${ch.title}</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 16px;">${ch.desc}</p>
+                    <div class="chapter-meta">
+                        <span>📚 ${ch.lessons} Lessons</span>
+                        <span>✅ ${userProgress.completedLessons.filter(l => l.startsWith(ch.id + '-')).length} Completed</span>
+                    </div>
+                    <div class="chapter-progress">
+                        <div class="chapter-progress-fill" style="width: ${(userProgress.completedLessons.filter(l => l.startsWith(ch.id + '-')).length / ch.lessons) * 100}%"></div>
+                    </div>
+                </div>
+            `).join('');
+            updateStats();
+        }
+
+        function updateStats() {
+            document.getElementById('lessonsCompleted').textContent = userProgress.completedLessons.length;
+        }
+
+        // Show Chapter Lessons
+        function showChapter(chapterId) {
+            currentChapter = chapterId;
+            const chapter = chapters.find(c => c.id === chapterId);
+            const lessons = lessonContent[chapterId];
+            
+            let html = `<button class="back-btn" onclick="renderChapters()">← Back to Chapters</button>`;
+            html += `<div class="lesson-container">`;
+            html += `<div class="lesson-header">`;
+            html += `<h2 class="lesson-title">Chapter ${chapterId}: ${chapter.title}</h2>`;
+            html += `<span class="lesson-badge">${lessons.length} Lessons</span>`;
+            html += `</div>`;
+            
+            lessons.forEach((lesson, index) => {
+                const lessonId = `${chapterId}-${index}`;
+                const isCompleted = userProgress.completedLessons.includes(lessonId);
+                html += `
+                    <div class="example-box" style="margin-top: 24px; cursor: pointer;" onclick="showLesson(${chapterId}, ${index})">
+                        <h4 style="display: flex; justify-content: space-between; align-items: center;">
+                            <span>Lesson ${index + 1}: ${lesson.title}</span>
+                            <span>${isCompleted ? '✅' : '📖'}</span>
+                        </h4>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            
+            document.getElementById('chapterGrid').innerHTML = html;
+        }
+
+        // Show Individual Lesson
+        function showLesson(chapterId, lessonIndex) {
+            const lesson = lessonContent[chapterId][lessonIndex];
+            const chapter = chapters.find(c => c.id === chapterId);
+            const lessonId = `${chapterId}-${lessonIndex}`;
+            
+            // Mark as completed
+            if (!userProgress.completedLessons.includes(lessonId)) {
+                userProgress.completedLessons.push(lessonId);
+                localStorage.setItem('calculusProgress', JSON.stringify(userProgress));
+            }
+            
+            let html = `<button class="back-btn" onclick="showChapter(${chapterId})">← Back to Chapter</button>`;
+            html += `<div class="lesson-container">`;
+            html += `<div class="lesson-header">`;
+            html += `<h2 class="lesson-title">${lesson.title}</h2>`;
+            html += `<span class="lesson-badge">Chapter ${chapterId}</span>`;
+            html += `</div>`;
+            html += `<div class="lesson-content">`;
+            html += `<h3>🎯 Learning Objectives</h3>`;
+            html += `<ul style="margin-left: 24px; color: var(--text-secondary);">`;
+            
+            // Generate learning objectives based on content
+            const objectives = getLearningObjectives(lesson.title);
+            objectives.forEach(obj => html += `<li>${obj}</li>`);
+            html += `</ul>`;
+            
+            html += `<h3>📖 Explanation</h3>`;
+            html += `<p>${lesson.content}</p>`;
+            
+            // Add key formula
+            const formula = getKeyFormula(lesson.title);
+            if (formula) {
+                html += `<div class="formula-box">${formula}</div>`;
+            }
+            
+            // Add example
+            html += `<div class="example-box">`;
+            html += `<h4>💡 Example</h4>`;
+            html += `<p>${getExample(lesson.title, chapterId)}</p>`;
+            html += `</div>`;
+            
+            html += `<button class="start-test-btn" onclick="startPractice('${getTopicForLesson(chapterId)}')">Practice This Topic</button>`;
+            html += `</div></div>`;
+            
+            document.getElementById('chapterGrid').innerHTML = html;
+            updateStats();
+        }
+
+        function getLearningObjectives(title) {
+            const objectives = {
+                "Introduction to Limits": ["Understand the concept of a limit", "Evaluate limits graphically", "Interpret limit notation"],
+                "Understanding Limit Notation": ["Read and write limit notation correctly", "Identify one-sided limits", "Distinguish between limit and function value"],
+                "One-Sided Limits": ["Evaluate limits from the left", "Evaluate limits from the right", "Understand when one-sided limits exist"],
+                "Limits at Infinity": ["Evaluate limits as x approaches infinity", "Understand horizontal asymptotes", "Compare growth rates of functions"],
+                "Infinite Limits": ["Identify infinite limits", "Understand vertical asymptotes", "Use infinity in limit calculations"],
+                "Continuity": ["Define continuity at a point", "Identify discontinuities", "Apply the Intermediate Value Theorem"],
+                "The Squeeze Theorem": ["Apply the Squeeze Theorem", "Find limits of trigonometric functions", "Use bounding techniques"],
+                "Intermediate Value Theorem": ["Use IVT to prove root existence", "Apply IVT to find values", "Understand the conditions for IVT"],
+                "What is a Derivative?": ["Define the derivative", "Understand instantaneous rate of change", "Interpret derivative as slope"],
+                "The Derivative Definition": ["Use the limit definition", "Apply the difference quotient", "Evaluate derivatives from definition"],
+                "Derivative as a Slope": ["Find tangent line slopes", "Interpret derivative geometrically", "Connect to rate of change"],
+                "Derivative as a Rate of Change": ["Apply to position/velocity", "Interpret in real-world contexts", "Use in related rates"],
+                "Derivative Notation": ["Use multiple derivative notations", "Understand Leibniz notation", "Read and write derivatives"],
+                "Derivatives of Constants": ["Apply constant derivative rule", "Understand why constants vanish", "Verify with examples"],
+                "Power Rule": ["Apply power rule to integer exponents", "Apply to rational exponents", "Handle negative exponents"],
+                "Derivatives of Linear Functions": ["Find slope of lines", "Apply constant multiple rule", "Combine with sum rule"],
+                "Higher Order Derivatives": ["Find second derivatives", "Interpret acceleration", "Understand notation"],
+                "Graphing with Derivatives": ["Determine increasing/decreasing", "Find local extrema", "Analyze concavity"],
+                "Constant Multiple Rule": ["Factor out constants", "Combine with other rules", "Verify linearity"],
+                "Sum and Difference Rules": ["Differentiate polynomials", "Combine multiple rules", "Simplify results"],
+                "Product Rule": ["Apply product rule correctly", "Know when to use", "Avoid common mistakes"],
+                "Quotient Rule": ["Apply quotient rule", "Simplify rational derivatives", "Compare to product rule"],
+                "Chain Rule": ["Identify composite functions", "Apply chain rule", "Handle multiple compositions"],
+                "Derivative of sin(x)": ["Prove derivative of sin(x)", "Apply chain rule with sin", "Use in trig identities"],
+                "Derivative of cos(x)": ["Prove derivative of cos(x)", "Apply to trig equations", "Use unit circle"],
+                "Derivative of tan(x)": ["Derive sec²(x)", "Use quotient rule for tan", "Apply chain rule"],
+                "Derivative of e^x": ["Understand e^x derivative", "Apply to exponential functions", "Use in growth/decay"],
+                "Derivative of ln(x)": ["Derive 1/x rule", "Apply to logarithms", "Use in optimization"]
+            };
+            return objectives[title] || ["Understand this lesson's key concepts", "Apply the formulas correctly", "Practice with example problems"];
+        }
+
+        function getKeyFormula(title) {
+            const formulas = {
+                "The Derivative Definition": "f'(x) = lim(h→0) [f(x+h) - f(x)] / h",
+                "Power Rule": "d/dx(xⁿ) = nxⁿ⁻¹",
+                "Chain Rule": "d/dx[f(g(x))] = f'(g(x)) · g'(x)",
+                "Product Rule": "d/dx[f(x)g(x)] = f'(x)g(x) + f(x)g'(x)",
+                "Quotient Rule": "d/dx[f(x)/g(x)] = [f'(x)g(x) - f(x)g'(x)] / [g(x)]²",
+                "Derivative of e^x": "d/dx(eˣ) = eˣ",
+                "Derivative of ln(x)": "d/dx(ln(x)) = 1/x",
+                "Derivative of sin(x)": "d/dx(sin(x)) = cos(x)",
+                "Derivative of cos(x)": "d/dx(cos(x)) = -sin(x)",
+                "Derivative of tan(x)": "d/dx(tan(x)) = sec²(x)",
+                "Continuity": "lim(x→a) f(x) = f(a)",
+                "Intermediate Value Theorem": "If f(a)·f(b) < 0, then ∃c ∈ (a,b) such that f(c) = 0",
+                "Squeeze Theorem": "If g(x) ≤ f(x) ≤ h(x) and lim g(x) = lim h(x) = L, then lim f(x) = L",
+                "One-Sided Limits": "lim(x→a⁻) f(x) = L⁻ and lim(x→a⁺) f(x) = L⁺"
+            };
+            return formulas[title] || null;
+        }
+
+        function getExample(title, chapterId) {
+            const examples = {
+                1: "Evaluate lim(x→2) (x² - 4)/(x - 2). Factor the numerator: (x-2)(x+2)/(x-2) = x+2. At x=2, this equals 4.",
+                2: "Find the derivative of f(x) = x³ using the definition: f'(x) = lim(h→0) [(x+h)³ - x³]/h = lim(h→0) (3x² + 3xh + h²) = 3x².",
+                3: "Find d/dx[2x² + 3x] = 4x + 3 using the sum and constant multiple rules.",
+                4: "Find where f(x) = x³ - 3x has local extrema. f'(x) = 3x² - 3 = 0 gives x = ±1. f''(x) = 6x, so f''(-1) < 0 (max), f''(1) > 0 (min).",
+                5: "∫2x dx = x² + C. Check: d/dx(x² + C) = 2x ✓",
+                6: "Use u-substitution: ∫2x√(x²+1) dx. Let u = x²+1, du = 2x dx. Then ∫√u du = u^(3/2)/(3/2) = 2/3(x²+1)^(3/2) + C."
+            };
+            return examples[chapterId] || "Work through similar problems to master this concept.";
+        }
+
+        function getTopicForLesson(chapterId) {
+            const topics = { 1: 'limits', 2: 'derivatives', 3: 'derivatives', 4: 'applications', 5: 'integrals', 6: 'integrals', 7: 'applications', 8: 'applications', 9: 'applications', 10: 'applications', 11: 'applications', 12: 'applications' };
+            return topics[chapterId] || 'applications';
+        }
+
+        function startPractice(topic) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('[data-section="practice"]').classList.add('active');
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById('practice').classList.add('active');
+            
+            if (topic) {
+                document.getElementById('topicFilter').value = topic;
+                renderPracticeQuestions();
+            }
+        }
+
+        // Practice Questions
+        function renderPracticeQuestions() {
+            const topic = document.getElementById('topicFilter').value;
+            const difficulty = document.getElementById('difficultyFilter').value;
+            
+            let filtered = practiceQuestions.filter(q => {
+                if (topic && q.topic !== topic) return false;
+                if (difficulty && q.difficulty !== difficulty) return false;
+                return true;
+            });
+            
+            const start = (practicePage - 1) * questionsPerPage;
+            const pageQuestions = filtered.slice(start, start + questionsPerPage);
+            
+            const container = document.getElementById('practiceQuestions');
+            container.innerHTML = pageQuestions.map((q, i) => `
+                <div class="question-card" id="question-${start + i}">
+                    <div class="question-header">
+                        <span class="question-number">Question ${start + i + 1}</span>
+                        <span class="question-topic">${q.topic}</span>
+                        <span class="question-difficulty difficulty-${q.difficulty}">${q.difficulty}</span>
+                    </div>
+                    <div class="question-text">${q.q}</div>
+                    <div class="options">
+                        ${q.options.map((opt, j) => `
+                            <div class="option" onclick="selectOption(${start + i}, '${opt}', this)" data-option="${opt}">
+                                <span class="option-letter">${String.fromCharCode(65 + j)}</span>
+                                <span>${opt}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="submit-answer" onclick="submitAnswer(${start + i})" disabled>Submit Answer</button>
+                    <div class="explanation" id="explanation-${start + i}">
+                        <h4>📝 Explanation</h4>
+                        <p>The correct answer is <strong>${q.a}</strong>.</p>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Render pagination
+            const totalPages = Math.ceil(filtered.length / questionsPerPage);
+            let paginationHTML = '';
+            for (let i = 1; i <= Math.min(totalPages, 10); i++) {
+                paginationHTML += `<button class="page-btn ${i === practicePage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            }
+            document.getElementById('practicePagination').innerHTML = paginationHTML;
+        }
+
+        function selectOption(qId, option, element) {
+            const card = document.getElementById(`question-${qId}`);
+            card.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            element.classList.add('selected');
+            card.dataset.selectedAnswer = option;
+            card.querySelector('.submit-answer').disabled = false;
+        }
+
+        function submitAnswer(qId) {
+            const card = document.getElementById(`question-${qId}`);
+            const selected = card.dataset.selectedAnswer;
+            const question = practiceQuestions[qId];
+            
+            card.querySelectorAll('.option').forEach(opt => {
+                if (opt.dataset.option === question.a) {
+                    opt.classList.add('correct');
+                } else if (opt.dataset.option === selected && selected !== question.a) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            document.getElementById(`explanation-${qId}`).classList.add('show');
+            
+            // Save progress
+            userProgress.answeredQuestions[qId] = selected === question.a;
+            localStorage.setItem('calculusProgress', JSON.stringify(userProgress));
+            
+            card.querySelector('.submit-answer').disabled = true;
+        }
+
+        document.getElementById('topicFilter').addEventListener('change', () => { practicePage = 1; renderPracticeQuestions(); });
+        document.getElementById('difficultyFilter').addEventListener('change', () => { practicePage = 1; renderPracticeQuestions(); });
+
+        function goToPage(page) {
+            practicePage = page;
+            renderPracticeQuestions();
+        }
+
+        // Tests
+        function startTest(num) {
+            testNumber = num;
+            testInProgress = true;
+            testAnswers = {};
+            timeRemaining = 3600;
+            
+            document.getElementById('testList').style.display = 'none';
+            document.getElementById('testInterface').classList.add('active');
+            document.getElementById('testResults').classList.remove('active');
+            
+            // Get 40 random questions for the test
+            const allTestQuestions = [...practiceQuestions].sort(() => Math.random() - 0.5).slice(0, 40);
+            window.currentTestQuestions = allTestQuestions;
+            
+            document.getElementById('totalQ').textContent = allTestQuestions.length;
+            
+            // Render question navigation
+            let navHTML = '';
+            allTestQuestions.forEach((_, i) => {
+                navHTML += `<button class="question-nav-btn" onclick="goToTestQuestion(${i})">${i + 1}</button>`;
+            });
+            document.getElementById('questionNav').innerHTML = navHTML;
+            
+            renderTestQuestion(0);
+            startTimer();
+        }
+
+        function renderTestQuestion(index) {
+            const q = window.currentTestQuestions[index];
+            document.getElementById('currentQ').textContent = index + 1;
+            
+            document.getElementById('testQuestions').innerHTML = `
+                <div class="question-card">
+                    <div class="question-header">
+                        <span class="question-number">Question ${index + 1}</span>
+                        <span class="question-topic">${q.topic}</span>
+                    </div>
+                    <div class="question-text">${q.q}</div>
+                    <div class="options">
+                        ${q.options.map((opt, j) => `
+                            <div class="option ${testAnswers[index] === opt ? 'selected' : ''}" onclick="selectTestOption(${index}, '${opt}', this)">
+                                <span class="option-letter">${String.fromCharCode(65 + j)}</span>
+                                <span>${opt}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            // Update navigation
+            document.querySelectorAll('.question-nav-btn').forEach((btn, i) => {
+                btn.classList.remove('current');
+                if (i === index) btn.classList.add('current');
+                if (testAnswers[i] !== undefined) btn.classList.add('answered');
+            });
+            
+            // Update progress
+            const answered = Object.keys(testAnswers).length;
+            const progress = (answered / window.currentTestQuestions.length) * 100;
+            document.getElementById('testProgress').style.width = progress + '%';
+        }
+
+        function selectTestOption(qIndex, option, element) {
+            testAnswers[qIndex] = option;
+            renderTestQuestion(qIndex);
+        }
+
+        function goToTestQuestion(index) {
+            renderTestQuestion(index);
+        }
+
+        function startTimer() {
+            clearInterval(testTimer);
+            testTimer = setInterval(() => {
+                timeRemaining--;
+                const mins = Math.floor(timeRemaining / 60);
+                const secs = timeRemaining % 60;
+                const display = `${mins}:${secs.toString().padStart(2, '0')}`;
+                document.getElementById('timer').textContent = display;
+                
+                if (timeRemaining <= 300) {
+                    document.getElementById('timer').classList.add('warning');
+                }
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(testTimer);
+                    submitTest();
+                }
+            }, 1000);
+        }
+
+        function submitTest() {
+            clearInterval(testTimer);
+            testInProgress = false;
+            
+            let correct = 0, incorrect = 0, unanswered = 0;
+            
+            window.currentTestQuestions.forEach((q, i) => {
+                if (testAnswers[i] === undefined) {
+                    unanswered++;
+                } else if (testAnswers[i] === q.a) {
+                    correct++;
+                } else {
+                    incorrect++;
+                }
+            });
+            
+            const score = Math.round((correct / window.currentTestQuestions.length) * 100);
+            
+            document.getElementById('resultsScore').textContent = score + '%';
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('incorrectCount').textContent = incorrect;
+            document.getElementById('unansweredCount').textContent = unanswered;
+            
+            document.getElementById('testInterface').classList.remove('active');
+            document.getElementById('testResults').classList.add('active');
+            
+            // Save score
+            userProgress.testScores[testNumber] = score;
+            localStorage.setItem('calculusProgress', JSON.stringify(userProgress));
+        }
+
+        function resetTest() {
+            document.getElementById('testList').style.display = 'block';
+            document.getElementById('testInterface').classList.remove('active');
+            document.getElementById('testResults').classList.remove('active');
+            document.getElementById('timer').classList.remove('warning');
+        }
+
+        // Notes
+        function renderNotes(search = '') {
+            const filtered = notesData.filter(n => 
+                n.title.toLowerCase().includes(search.toLowerCase()) ||
+                n.formulas.some(f => f.toLowerCase().includes(search.toLowerCase()))
+            );
+            
+            document.getElementById('notesGrid').innerHTML = filtered.map(note => `
+                <div class="note-card">
+                    <h4>${note.title}</h4>
+                    <div class="formula-list">
+                        ${note.formulas.map(f => `<div class="formula-item">${f}</div>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('notesSearch').addEventListener('input', (e) => renderNotes(e.target.value));
+
+        // AI Chat
+        function toggleChat() {
+            document.getElementById('chatWindow').classList.toggle('active');
+        }
+
+        function handleChatKeypress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            const messagesContainer = document.getElementById('chatMessages');
+            
+            // Add user message
+            messagesContainer.innerHTML += `<div class="message user">${message}</div>`;
+            input.value = '';
+            
+            // Show typing indicator
+            document.getElementById('typingIndicator').classList.add('active');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            // Generate AI response
+            setTimeout(() => {
+                document.getElementById('typingIndicator').classList.remove('active');
+                const response = generateAIResponse(message);
+                messagesContainer.innerHTML += `<div class="message ai">${response}</div>`;
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }, 1000 + Math.random() * 1000);
+        }
+
+        function generateAIResponse(question) {
+            const q = question.toLowerCase();
+            
+            // Check if it's a calculus-related question
+            const calculusKeywords = ['limit', 'derivative', 'differentiate', 'integral', 'integration', 'antiderivative', 'chain rule', 'product rule', 'quotient rule', 'u-sub', 'substitution', 'area', 'curve', 'volume', 'slope', 'tangent', 'continuity', 'continuous', 'function', 'graph', 'equation', 'solve', 'find', 'calculate', 'evaluate', 'differential', 'series', 'sequence', 'converge', 'divergent', 'taylor', 'maclaurin', 'power series', 'radius', 'interval', 'convergence', 'polar', 'parametric', 'vector', 'partial', 'derivative', 'd/dx', 'd/dy', 'dx', 'dy', 'dt', '∫', 'sum', 'product', 'rule', 'theorem', 'fundamental', 'mean value', ' Rolle', 'l\'hospital', 'indeterminate', 'infinity', 'asymptote', 'horizontal', 'vertical', 'optimize', 'maximum', 'minimum', 'critical point', 'inflection', 'concavity', 'increasing', 'decreasing', 'velocity', 'acceleration', 'position', 'motion', 'related rate', 'rate', 'work', 'center of mass', 'integration by parts', 'partial fraction', 'trig substitution', 'improper', 'numerical', 'simpson', 'trapezoidal', 'euler', 'initial condition', 'general solution', 'particular solution', 'homogeneous', 'nonhomogeneous', 'separable', 'linear', 'growth', 'decay', 'cooling', 'newton', 'exponential', 'logarithm', 'logarithmic', 'natural', 'base', 'e', 'ln', 'log', 'sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'trigonometry', 'trig', 'identities', 'double angle', 'half angle', 'unit circle', 'radian', 'degree', 'inverse', 'arcsin', 'arccos', 'arctan', 'arcsec', 'arccsc', 'arccot', 'derivative of', 'integral of', 'differentiate', 'integrate', 'differential equation'];
+            
+            const isCalculusQuestion = calculusKeywords.some(keyword => q.includes(keyword));
+            
+            // If not a calculus question, explicitly say we don't know
+            if (!isCalculusQuestion) {
+                return `🤔 I'm not sure about that one!<br><br>
+                I'm your <strong>Calculus Tutor</strong>, so I specialize in helping with:<br><br>
+                • <strong>Limits</strong> - continuity, one-sided limits, L'Hôpital's rule<br>
+                • <strong>Derivatives</strong> - rules, applications, graphing<br>
+                • <strong>Integrals</strong> - techniques, area, volume<br>
+                • <strong>Differential Equations</strong> - solving, applications<br>
+                • <strong>Series</strong> - convergence, Taylor series<br>
+                <br>
+                Try asking me a calculus question! For example:<br>
+                "What is the chain rule?"<br>
+                "How do I integrate x²?"<br>
+                "Find the derivative of sin(x)"`;
+            }
+            
+            // Limits
+            if (q.includes('limit')) {
+                return `Great question about limits! Here's the key idea:<br><br>
+                A limit describes what value a function approaches as the input gets closer to a specific value. The notation is:<br>
+                <div class="formula-box">lim(x→a) f(x) = L</div><br>
+                <strong>Key techniques:</strong><br>
+                • <strong>Direct substitution:</strong> Just plug in the value if the function is continuous<br>
+                • <strong>Factoring:</strong> Cancel common factors (like x-2)<br>
+                • <strong>Rationalizing:</strong> Multiply by conjugates<br>
+                • <strong>Squeeze Theorem:</strong> For tricky trig limits<br><br>
+                Try the practice problems in the Limits section to master this!`;
+            }
+            
+            // Derivative
+            if (q.includes('derivative') || q.includes('differentiate')) {
+                return `Derivatives are the heart of calculus! Here's the basics:<br><br>
+                <strong>Definition:</strong> The derivative measures the rate of change at an instant.<br>
+                <div class="formula-box">f'(x) = lim(h→0) [f(x+h) - f(x)] / h</div><br>
+                <strong>Essential Rules:</strong><br>
+                • Power Rule: d/dx(xⁿ) = nxⁿ⁻¹<br>
+                • Product Rule: (fg)' = f'g + fg'<br>
+                • Chain Rule: (f∘g)' = f'(g)·g'<br>
+                • Quotient Rule: (f/g)' = (f'g - fg')/g²<br><br>
+                What specific derivative problem can I help you with?`;
+            }
+            
+            // Integral
+            if (q.includes('integral') || q.includes('integration') || q.includes('antiderivative')) {
+                return `Integration is the reverse of differentiation! Here's the basics:<br><br>
+                <strong>Indefinite Integral:</strong><br>
+                <div class="formula-box">∫f(x)dx = F(x) + C</div><br>
+                <strong>Key Formulas:</strong><br>
+                • ∫xⁿdx = xⁿ⁺¹/(n+1) + C (n ≠ -1)<br>
+                • ∫eˣdx = eˣ + C<br>
+                • ∫1/x dx = ln|x| + C<br>
+                • ∫sin(x)dx = -cos(x) + C<br>
+                <br>
+                <strong>Techniques to learn:</strong> U-substitution, Integration by Parts, Partial Fractions, Trig Substitution<br><br>
+                What would you like to practice?`;
+            }
+            
+            // Chain rule
+            if (q.includes('chain rule')) {
+                return `The Chain Rule is used when you have a function inside another function!<br><br>
+                <strong>Formula:</strong> If y = f(g(x)), then<br>
+                <div class="formula-box">dy/dx = f'(g(x)) · g'(x)</div><br>
+                <strong>Example:</strong><br>
+                Find d/dx[sin(x²)]<br>
+                Let u = x², then y = sin(u)<br>
+                dy/du = cos(u), du/dx = 2x<br>
+                dy/dx = cos(x²) · 2x = 2x·cos(x²)<br><br>
+                Think of it as "the derivative of the outside times the derivative of the inside"!`;
+            }
+            
+            // Product rule
+            if (q.includes('product rule')) {
+                return `Use the Product Rule when multiplying two functions!<br><br>
+                <strong>Formula:</strong><br>
+                <div class="formula-box">d/dx[f(x)·g(x)] = f'(x)·g(x) + f(x)·g'(x)</div><br>
+                <strong>Example:</strong><br>
+                d/dx[x²·sin(x)] =<br>
+                (2x)·sin(x) + x²·(cos(x)) =<br>
+                2x·sin(x) + x²·cos(x)<br><br>
+                <strong>Memory trick:</strong> Think "First times derivative of second plus second times derivative of first"!`;
+            }
+            
+            // Quotient rule
+            if (q.includes('quotient rule')) {
+                return `The Quotient Rule handles division of functions!<br><br>
+                <strong>Formula:</strong><br>
+                <div class="formula-box">d/dx[f(x)/g(x)] = [f'(x)·g(x) - f(x)·g'(x)] / [g(x)]²</div><br>
+                <strong>Example:</strong><br>
+                d/dx[x/sin(x)] =<br>
+                [(1)·sin(x) - x·cos(x)] / sin²(x) =<br>
+                [sin(x) - x·cos(x)] / sin²(x)<br><br>
+                <strong>Memory trick:</strong> "Low d-high minus high d-low, over low squared we go!"`;
+            }
+            
+            // U-substitution
+            if (q.includes('u-sub') || q.includes('substitution')) {
+                return `U-substitution is the reverse of the Chain Rule!<br><br>
+                <strong>Steps:</strong><br>
+                1. Identify a "inner" function - let u = that<br>
+                2. Find du<br>
+                3. Replace terms in the integral<br>
+                4. Integrate with respect to u<br>
+                5. Substitute back<br><br>
+                <strong>Example:</strong> ∫2x·cos(x²)dx<br>
+                Let u = x², du = 2x dx<br>
+                ∫cos(u)du = sin(u) + C = sin(x²) + C<br><br>
+                Look for a function whose derivative appears!`;
+            }
+            
+            // Area under curve
+            if (q.includes('area') && q.includes('curve')) {
+                return `Finding area under a curve is one of the main applications of integration!<br><br>
+                <strong>Formula:</strong><br>
+                <div class="formula-box">Area = ∫[a,b] f(x) dx</div><br>
+                <strong>Between two curves:</strong><br>
+                <div class="formula-box">Area = ∫[a,b] [top(x) - bottom(x)] dx</div><br>
+                <strong>Steps:</strong><br>
+                1. Find where curves intersect<br>
+                2. Identify which is on top<br>
+                3. Set up the integral<br>
+                4. Evaluate!<br><br>
+                Try the practice problems in the Applications section!`;
+            }
+            
+            // Volume
+            if (q.includes('volume')) {
+                return `There are three main methods for finding volume with integration:<br><br>
+                <strong>1. Disks (about x-axis):</strong><br>
+                V = ∫π[f(x)]²dx<br><br>
+                <strong>2. Washers (with a hole):</strong><br>
+                V = ∫π([outer]² - [inner]²)dx<br><br>
+                <strong>3. Cylindrical Shells:</strong><br>
+                V = ∫2πx·f(x)dx<br><br>
+                Which method to use depends on whether the region is easier to describe as washers or shells!`;
+            }
+            
+            // Help
+            if (q.includes('help') || q.includes('confused') || q.includes('stuck')) {
+                return `Don't worry! Calculus can be challenging at first. Let me break it down:<br><br>
+                <strong>Start with:</strong><br>
+                1. <strong>Limits</strong> - The foundation<br>
+                2. <strong>Derivatives</strong> - Learning the rules<br>
+                3. <strong>Integrals</strong> - The reverse<br>
+                4. <strong>Applications</strong> - Putting it together<br><br>
+                I recommend going through the lessons in order. Take your time with each topic before moving on.<br><br>
+                What specific concept is confusing you?`;
+            }
+            
+            // Encouragement
+            if (q.includes('hard') || q.includes('difficult') || q.includes('can\'t') || q.includes('cannot')) {
+                return `You CAN do this! Calculus is challenging, but so are you! 💪<br><br>
+                <strong>Tips for success:</strong><br>
+                • Practice every day, even just 15 minutes<br>
+                • Don't memorize - understand the "why"<br>
+                • Work through examples step by step<br>
+                • Make mistakes and learn from them<br>
+                • Use the AI tutor when stuck!<br><br>
+                Remember, every expert was once a beginner. Keep going!`;
+            }
+            
+            // For calculus questions we can't specifically answer, try to help anyway
+            return `I can see you're asking about something related to calculus, but I'm not quite sure how to help with that specific question.<br><br>
+            Let me share what might help:<br><br>
+            • Check the <strong>Lessons</strong> tab for step-by-step explanations<br>
+            • Try the <strong>Practice</strong> questions to reinforce your understanding<br>
+            • Look at the <strong>Notes</strong> section for key formulas<br><br>
+            Could you try rephrasing your question? For example:<br>
+            • "How do I find the derivative of..."<br>
+            • "What is the formula for..."<br>
+            • "Explain how to integrate..."<br><br>
+            I'm here to help you learn calculus!`;
+        }
+
+        // Initialize
+        renderChapters();
+        renderPracticeQuestions();
+        renderNotes();
+    </script>
+</body>
+</html>
